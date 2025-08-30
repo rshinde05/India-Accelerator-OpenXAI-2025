@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caption-Captain 🚀</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      width: 400px;
+      text-align: center;
+    }
+    textarea, select, button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+    }
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+    button {
+      background: #0078d7;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 6px;
+      min-height: 40px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Caption-Captain 🚀</h2>
+    
+    <label for="captionInput">Enter your caption:</label>
+    <textarea id="captionInput" placeholder="Type your caption here..."></textarea>
+    
+    <label for="styleSelect">Choose a style:</label>
+    <select id="styleSelect">
+      <option value="LinkedIn">LinkedIn</option>
+      <option value="Instagram">Instagram</option>
+      <option value="Twitter">Twitter</option>
+    </select>
+    
+    <button id="improveBtn">Improve Caption</button>
+    
+    <h3>Your improved caption:</h3>
+    <div class="result-box" id="resultDisplay">Your result will appear here...</div>
+  </div>
+
+  <script>
+    const captionInput = document.getElementById("captionInput");
+    const styleSelect = document.getElementById("styleSelect");
+    const improveBtn = document.getElementById("improveBtn");
+    const resultDisplay = document.getElementById("resultDisplay");
+
+    improveBtn.addEventListener("click", async () => {
+      const caption = captionInput.value.trim();
+      const style = styleSelect.value;
+
+      if (!caption) {
+        alert("⚠️ Please enter a caption!");
+        return;
+      }
+
+      resultDisplay.textContent = "Improving your caption, please wait...";
+
+      try {
+        const response = await fetch("http://localhost:5001/improve-caption", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ caption, style }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        resultDisplay.textContent = data.improvedCaption || "⚠️ No result returned.";
+      } catch (error) {
+        console.error("Error:", error);
+        resultDisplay.textContent = "⚠️ Failed to improve caption.";
+      }
+    });
+  </script>
+</body>
+</html>
